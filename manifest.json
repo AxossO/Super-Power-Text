@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "Auto Clicker",
+  "version": "0.1",
+  "description": "Clicking",
+  "permissions": ["scripting", "tabs", "activeTab"],
+  "host_permissions": [
+    "https://shahidmbc.lightning.force.com/*",
+    "https://www.youtube.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://shahidmbc.lightning.force.com/lightning/*"],
+      "js": ["contentScript.js"],
+      "css": ["popup.css"]
+    }
+  ]
+}

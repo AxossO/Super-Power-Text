@@ -1,0 +1,26 @@
+.light-up {
+  width: 15px;
+  height: 15px;
+  background: green;
+  pointer-events: none;
+  border-radius: 8px;
+  box-shadow: 0 0 10px rgba(79, 199, 79, 0.7);
+  animation: lightUpAnimation 1s infinite alternate;
+  font-size: 2rem;
+}
+.light-down {
+  width: 15px;
+  height: 15px;
+  background: red;
+  pointer-events: none;
+  border-radius: 8px;
+  box-shadow: 0 0 10px #1d0808b3;
+  animation: lightUpAnimation 1s infinite alternate;
+  font-size: 2rem;
+  border-radius: 100%;
+}
+.flexy {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
