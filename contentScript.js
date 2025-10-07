@@ -1,25 +1,19 @@
 let autoClickEnabled = false;
 let observer = null;
+let lightUp = null;
 
-// const shahidLogo = document.querySelector(
-//   ".slds-global-header__item_search div"
-// );
-const shahidLogo = document.querySelector(".forceSearchAssistant");
-const lightUp = document.createElement("div");
-shahidLogo.appendChild(lightUp);
-lightUp.classList.add("light-down");
-shahidLogo.classList.add("flexy");
-
-function stopObserving() {
-  if (observer) {
-    observer.disconnect();
-    observer = null;
-    console.log("Observer stopped.");
+function setupUI() {
+  const searchBar = document.querySelector(".forceSearchAssistant");
+  if (!searchBar) {
+    console.warn("forceSearchAssistant not found. AS");
+    return;
   }
-  autoClickEnabled = false;
-  if (lightUp) {
+
+  if (!lightUp) {
+    lightUp = document.createElement("div");
+    searchBar.appendChild(lightUp);
     lightUp.classList.add("light-down");
-    lightUp.classList.remove("light-up");
+    searchBar.classList.add("flexy");
   }
 }
 
@@ -35,9 +29,6 @@ function checkButton() {
           chrome.runtime.sendMessage({ action: "openYouTube" });
           stopObserving();
         }, 2000);
-        // setTimeout(() => {
-        //   chrome.runtime.sendMessage({ action: "openYouTube" });
-        // }, 10000);
       }, 2000);
     }
   }
@@ -45,6 +36,8 @@ function checkButton() {
 
 function startObserving() {
   if (observer) return;
+  console.log("Starting The observer...");
+
   observer = new MutationObserver(() => {
     checkButton();
   });
@@ -53,22 +46,38 @@ function startObserving() {
     childList: true,
     subtree: true,
   });
+
   if (lightUp) {
     lightUp.classList.add("light-up");
     lightUp.classList.remove("light-down");
   }
+
   checkButton();
 }
 
-chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+function stopObserving() {
+  if (observer) {
+    observer.disconnect();
+    observer = null;
+    console.log("Observer stopped.");
+  }
+
+  autoClickEnabled = false;
+
+  if (lightUp) {
+    lightUp.classList.add("light-down");
+    lightUp.classList.remove("light-up");
+  }
+}
+
+chrome.runtime.onMessage.addListener((msg) => {
   if (msg.action === "enableAutoClick") {
+    setupUI();
     autoClickEnabled = true;
     startObserving();
   }
 
   if (msg.action === "disableAutoClick") {
-    autoClickEnabled = false;
-
     stopObserving();
   }
 });

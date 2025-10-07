@@ -1,31 +1,40 @@
-chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
-  if (msg.action === "openYouTube") {
-    chrome.tabs.create(
-      {
-        url: "https://www.youtube.com/watch?v=q392mSz4VeY&list=RDq392mSz4VeY&start_radio=1",
-        active: true,
-      },
-      (tab) => {
-        // When tab is created, wait for YouTube to load, then inject the volume script
-        chrome.scripting.executeScript({
-          target: { tabId: tab.id },
-          // func: () => {
-          //   function setMaxVolumeAndPlay() {
-          //     const video = document.querySelector("video");
-          //     if (video) {
-          //       video.volume = 1.0;
-          //       video.muted = false;
-          //       video.play();
-          //       console.log("YouTube video is now playing at max volume 🚀");
-          //     } else {
-          //       console.log("No video found yet, retrying...");
-          //       setTimeout(setMaxVolumeAndPlay, 1000);
-          //     }
-          //   }
-          //   setMaxVolumeAndPlay();
-          // },
-        });
+let enabled = false;
+
+chrome.action.onClicked.addListener((tab) => {
+  enabled = !enabled;
+  console.log("Extension toggled:", enabled);
+  const iconPath = enabled
+    ? {
+        16: "icons/active-16px.png",
+        24: "icons/active-24px.png",
+        32: "icons/active-32px.png",
+        64: "icons/active-64px.png",
+        128: "icons/active-128px.png",
+        256: "icons/active-256px.png",
       }
-    );
+    : {
+        16: "icons/inactive-16px.png",
+        24: "icons/inactive-24px.png",
+        32: "icons/inactive-32px.png",
+        64: "icons/inactive-64px.png",
+        128: "icons/inactive-128px.png",
+        256: "icons/inactive-256px.png",
+      };
+
+  chrome.action.setIcon({ path: iconPath }).then(() => {
+    chrome.tabs
+      .sendMessage(tab.id, {
+        action: enabled ? "enableAutoClick" : "disableAutoClick",
+      })
+      .catch((err) => console.warn("Content script not ready:", err));
+  });
+});
+
+chrome.runtime.onMessage.addListener((msg) => {
+  if (msg.action === "openYouTube") {
+    chrome.tabs.create({
+      url: "https://www.youtube.com/watch?v=q392mSz4VeY&list=RDq392mSz4VeY&start_radio=1",
+      active: true,
+    });
   }
 });

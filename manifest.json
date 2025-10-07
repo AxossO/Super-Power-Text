@@ -13,7 +13,14 @@
   },
 
   "action": {
-    "default_popup": "popup.html"
+    "default_icon": {
+      "16": "icons/inactive-16px.png",
+      "24": "icons/inactive-24px.png",
+      "32": "icons/inactive-32px.png",
+      "64": "icons/inactive-64px.png",
+      "128": "icons/inactive-128px.png",
+      "256": "icons/inactive-256px.png"
+    }
   },
   "content_scripts": [
     {
