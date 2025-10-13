@@ -1,6 +1,27 @@
 let autoClickEnabled = false;
 let observer = null;
 let lightUp = null;
+let audio = null;
+let userInteracted = false;
+
+document.addEventListener(
+  "click",
+  () => {
+    userInteracted = true;
+  },
+  { once: true }
+);
+chrome.runtime.onMessage.addListener((msg) => {
+  if (msg.action === "enableAutoClick") {
+    setupUI();
+    autoClickEnabled = true;
+    startObserving();
+  }
+
+  if (msg.action === "disableAutoClick") {
+    stopObserving();
+  }
+});
 
 function setupUI() {
   const searchBar = document.querySelector(".forceSearchAssistant");
@@ -25,12 +46,44 @@ function checkButton() {
       console.log("Auto-clicking...");
       setTimeout(() => {
         button.click();
-        setTimeout(() => {
-          chrome.runtime.sendMessage({ action: "openYouTube" });
-          stopObserving();
-        }, 2000);
+        playSound();
+        stopObserving();
+        document.addEventListener(
+          "click",
+          () => {
+            stopSound();
+          },
+          { once: true }
+        );
       }, 2000);
     }
+  }
+}
+// ------------------ Sound Control ------------------
+function playSound() {
+  if (!userInteracted) {
+    console.log("Waiting for user interaction before playing sound...");
+    return;
+  }
+
+  if (!audio) {
+    audio = new Audio(chrome.runtime.getURL("sounds/feelGood.mp3"));
+    audio.loop = true;
+  }
+
+  audio
+    .play()
+    .then(() => console.log("Sound playing..."))
+    .catch((err) =>
+      console.warn("Could not play sound (autoplay blocked?):", err)
+    );
+}
+
+function stopSound() {
+  if (audio) {
+    audio.pause();
+    audio.currentTime = 0;
+    console.log("Sound stopped.");
   }
 }
 
@@ -69,15 +122,3 @@ function stopObserving() {
     lightUp.classList.remove("light-up");
   }
 }
-
-chrome.runtime.onMessage.addListener((msg) => {
-  if (msg.action === "enableAutoClick") {
-    setupUI();
-    autoClickEnabled = true;
-    startObserving();
-  }
-
-  if (msg.action === "disableAutoClick") {
-    stopObserving();
-  }
-});
