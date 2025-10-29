@@ -214,7 +214,7 @@ function stopObserving() {
     observer = null;
     console.log("Observer stopped.");
   }
-
+  stopSound();
   autoClickEnabled = false;
   chrome.runtime.sendMessage({ action: "setIconInactive" });
 
