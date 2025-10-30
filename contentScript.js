@@ -4,6 +4,7 @@ let lightUp = null;
 let audio = null;
 let userInteracted = false;
 let monitorActive = false;
+const clickedButtons = new WeakSet();
 
 document.addEventListener(
   "click",
@@ -39,61 +40,52 @@ function setupUI() {
   }
 }
 
-// function checkButton() {
-//   const button = document.querySelector(".actionBlock button");
-//   const tabs = document.querySelectorAll(".tabBarItems.slds-grid");
-//   if (button) {
-//     console.log("Button appeared in the DOM!");
-//     if (autoClickEnabled) {
-//       console.log("Auto-clicking...");
-//       setTimeout(() => {
-//         button.click();
-//         playSound();
-//         if (tabs && tabs.length === 2) {
-//           stopObserving();
-//         } else {
-//           checkButton();
-//         }
-//         document.addEventListener(
-//           "click",
-//           () => {
-//             stopSound();
-//           },
-//           { once: true }
-//         );
-//       }, 1000);
-//     }
-//   }
-// }
+function checkTabs() {
+  if (!autoClickEnabled) {
+    monitorActive = false;
+    console.log("Monitoring stopped (auto-click disabled).");
+    return;
+  }
+
+  const activeTabs = document.querySelectorAll(
+    ".runtime_service_omnichannelCurrentWork"
+  );
+  const count = activeTabs.length;
+
+  if (count >= 2 && observer) {
+    stopObserving();
+  } else if (count < 2 && !observer) {
+    startObserving();
+  }
+}
+
 function checkButton() {
-  const button = document.querySelector(".actionBlock button");
-  const tabs = document.querySelectorAll(".tabBarItems.slds-grid");
-  if (!button) return;
+  const buttons = document.querySelectorAll(
+    ".runtime_service_omnichannelPushedEntityRequest .actionBlock button"
+  );
+  if (!buttons.length) return;
   if (autoClickEnabled) {
     console.log("Button appeared in the DOM!");
-    console.log("Auto-clicking...");
-    setTimeout(() => {
-      button.click();
-      setTimeout(() => playSound(), 200);
-      // if (!tabs && tabs.length < 2) {
-      //   button.click();
-      //   setTimeout(() => playSound(), 200);
-      //   console.log(tabs.length, "TAB LENGHTHTHTHTH");
-      // } else {
-      //   stopObserving();
-      //   console.log(tabs.length, "To Two Tabs Has been reached");
-      // }
-      document.addEventListener(
-        "click",
-        () => {
-          stopSound();
-        },
-        { once: true }
-      );
-    }, 1000);
+    buttons.forEach((btn) => {
+      if (clickedButtons.has(btn)) return;
+      clickedButtons.add(btn);
+      console.log("Auto-clicking...");
+      setTimeout(() => {
+        btn.click();
+        setTimeout(() => playSound(), 200);
+        document.addEventListener(
+          "click",
+          () => {
+            stopSound();
+          },
+          { once: true }
+        );
+      }, 1000);
+    });
   }
   checkTabs();
   // setTimeout(() => {
+  // row runtime_service_omnichannelAbstractPushedRequest runtime_service_omnichannelPushedEntityRequest
   //   const activeTab = document.querySelectorAll(
   //     ".runtime_service_omnichannelCurrentWork"
   //   );
@@ -107,25 +99,9 @@ function checkButton() {
   //   }
   // }, 1000);
 }
+
 // ------------------ Sound Control ------------------
-// function playSound() {
-//   if (!userInteracted) {
-//     console.log("Waiting for user interaction before playing sound...");
-//     return;
-//   }
 
-//   if (!audio) {
-//     audio = new Audio(chrome.runtime.getURL("sounds/feelGood.mp3"));
-//     audio.loop = true;
-//   }
-
-//   audio
-//     .play()
-//     .then(() => console.log("Sound playing..."))
-//     .catch((err) =>
-//       console.warn("Could not play sound (autoplay blocked?):", err)
-//     );
-// }
 async function playSound() {
   if (!userInteracted) {
     console.log("Waiting for user interaction before playing sound...");
@@ -214,10 +190,15 @@ function stopObserving() {
     observer = null;
     console.log("Observer stopped.");
   }
-  stopSound();
-  autoClickEnabled = false;
+  // autoClickEnabled = false;
   chrome.runtime.sendMessage({ action: "setIconInactive" });
-
+  document.addEventListener(
+    "click",
+    () => {
+      stopSound();
+    },
+    { once: true }
+  );
   if (lightUp) {
     lightUp.classList.add("light-down");
     lightUp.classList.remove("light-up");
@@ -229,7 +210,7 @@ function monitorTabs() {
   monitorActive = true;
   let lastCount = 0;
 
-  const checkTabs = () => {
+  const loop = () => {
     if (!autoClickEnabled) {
       monitorActive = false;
       console.log("Monitoring stopped (auto-click disabled).");
@@ -246,16 +227,11 @@ function monitorTabs() {
       lastCount = count;
     }
 
-    if (count >= 2 && observer) {
-      stopObserving();
-    } else if (count < 2 && !observer) {
-      startObserving();
-    }
-
-    setTimeout(checkTabs, 2000);
+    checkTabs();
+    setTimeout(loop, 2000);
   };
 
-  checkTabs();
+  loop();
 }
 function cleanup() {
   stopObserving();
