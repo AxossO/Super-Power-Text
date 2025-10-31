@@ -18,10 +18,12 @@ chrome.runtime.onMessage.addListener((msg) => {
     setupUI();
     autoClickEnabled = true;
     startObserving();
+    chrome.runtime.sendMessage({ action: "setIconActive" });
   }
 
   if (msg.action === "disableAutoClick") {
     cleanup();
+    chrome.runtime.sendMessage({ action: "setIconInactive" });
   }
 });
 
@@ -54,8 +56,10 @@ function checkTabs() {
 
   if (count >= 2 && observer) {
     stopObserving();
+    chrome.runtime.sendMessage({ action: "setIconInactive" });
   } else if (count < 2 && !observer) {
     startObserving();
+    chrome.runtime.sendMessage({ action: "setIconActive" });
   }
 }
 
@@ -84,20 +88,6 @@ function checkButton() {
     });
   }
   checkTabs();
-  // setTimeout(() => {
-  // row runtime_service_omnichannelAbstractPushedRequest runtime_service_omnichannelPushedEntityRequest
-  //   const activeTab = document.querySelectorAll(
-  //     ".runtime_service_omnichannelCurrentWork"
-  //   );
-  //   const count = activeTab.length;
-  //   if (count >= 2) {
-  //     console.log("Two tabs detected, stopping observer.", count);
-  //     stopObserving();
-  //   } else {
-  //     startObserving();
-  //     console.log("Less than two tabs, continuing observation.", count);
-  //   }
-  // }, 1000);
 }
 
 // ------------------ Sound Control ------------------
@@ -177,7 +167,7 @@ function startObserving() {
     lightUp.classList.add("light-up");
     lightUp.classList.remove("light-down");
   }
-
+  chrome.runtime.sendMessage({ action: "setIconActive" });
   checkButton();
   if (!monitorActive) {
     monitorTabs();
@@ -191,7 +181,6 @@ function stopObserving() {
     console.log("Observer stopped.");
   }
   // autoClickEnabled = false;
-  chrome.runtime.sendMessage({ action: "setIconInactive" });
   document.addEventListener(
     "click",
     () => {
@@ -203,6 +192,7 @@ function stopObserving() {
     lightUp.classList.add("light-down");
     lightUp.classList.remove("light-up");
   }
+  chrome.runtime.sendMessage({ action: "setIconInactive" });
 }
 
 function monitorTabs() {
