@@ -138,8 +138,22 @@ input[type="url"]:focus {
 .buttons {
   display: flex;
   gap: 1rem;
-  justify-content: flex-end;
+  justify-content: center;
   width: 100%;
+}
+
+#noMusic {
+  background: var(--danger);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 0.7rem 1.5rem;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+#noMusic:hover {
+  background: #b91c1c;
 }
 
 button {

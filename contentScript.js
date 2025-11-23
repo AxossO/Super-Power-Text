@@ -22,6 +22,7 @@ chrome.runtime.onMessage.addListener((msg) => {
   }
 
   if (msg.action === "disableAutoClick") {
+    autoClickEnabled = false;
     cleanup();
     chrome.runtime.sendMessage({ action: "setIconInactive" });
   }
@@ -45,6 +46,7 @@ function setupUI() {
 function checkTabs() {
   if (!autoClickEnabled) {
     monitorActive = false;
+    stopObserving();
     console.log("Monitoring stopped (auto-click disabled).");
     return;
   }
@@ -101,6 +103,10 @@ async function playSound() {
     "soundUrl",
     "soundFile",
   ]);
+  if (soundUrl === "NO_MUSIC") {
+    console.log("No music will play (NO_MUSIC setting).");
+    return;
+  }
   if (audio) {
     audio.pause();
     audio = null;
