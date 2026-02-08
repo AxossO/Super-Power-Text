@@ -1,14 +1,20 @@
 /* ===== CSS Variables & Theme ===== */
 :root {
-  --primary: #2563eb;
-  --primary-light: #dbeafe;
-  --success: #10b981;
-  --success-light: #d1fae5;
-  --danger: #ef4444;
+  /* Ramadan-friendly palette */
+  --primary: #0f766e; /* deep teal */
+  --primary-light: #def7f5; /* very light teal */
+  --accent: #d97706; /* warm gold */
+  --page-bg: #fffaf0; /* soft cream background */
+  --card-bg: #134043;
+  --popup-min-height: 180px;
+  --popup-padding: 18px;
+  --success: #059669; /* emerald success */
+  --success-light: #dcfce7;
+  --danger: #b91c1c; /* deep red */
   --danger-light: #fee2e2;
   --bg: #ffffff;
-  --text-primary: #111827;
-  --text-secondary: #6b7280;
+  --text-primary: #0b1220; /* dark slate for readability */
+  --text-secondary: #556270; /* muted slate */
   --border: #e5e7eb;
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
   --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
@@ -109,10 +115,92 @@
   }
 }
 
+@keyframes pulseTeal {
+  0% {
+    box-shadow: 0 0 8px rgba(15, 118, 110, 0.5);
+    transform: scale(1);
+  }
+  50% {
+    box-shadow: 0 0 16px rgba(15, 118, 110, 0.8);
+    transform: scale(1.05);
+  }
+  100% {
+    box-shadow: 0 0 8px rgba(15, 118, 110, 0.5);
+    transform: scale(1);
+  }
+}
+
+@keyframes signaturePulse {
+  0% {
+    opacity: 0.7;
+    transform: scale(1);
+    text-shadow: 0 0 4px rgba(0, 255, 251, 0.3);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.08);
+    text-shadow: 0 0 12px rgba(0, 255, 251, 0.8);
+  }
+  100% {
+    opacity: 0.7;
+    transform: scale(1);
+    text-shadow: 0 0 4px rgba(0, 255, 251, 0.3);
+  }
+}
+
 /* Respect user motion preferences */
 @media (prefers-reduced-motion: reduce) {
   .light-up,
   .light-down {
     animation: none;
   }
+}
+
+/* ===== Popup-specific layout (scoped to .card to avoid site-wide overrides) ===== */
+.card {
+  width: 100%;
+  min-width: 300px;
+  min-height: var(--popup-min-height);
+  padding: var(--popup-padding);
+  background: var(--card-bg);
+  color: var(--text-primary);
+  border-radius: 12px;
+  box-shadow: var(--shadow-md);
+  box-sizing: border-box;
+}
+
+.title h2 {
+  font-size: 1rem;
+  margin: 0;
+}
+.badge {
+  background: var(--primary);
+  color: #fff;
+}
+.changes {
+  color: var(--text-secondary);
+}
+.greeting {
+  background: var(--primary);
+  color: #fff;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 10px;
+  animation: pulseTeal 1.5s ease-in-out infinite;
+}
+.greeting.small {
+  background: var(--primary-light);
+  color: var(--text-primary);
+}
+
+.signature {
+  position: fixed;
+  right: 10px;
+  bottom: 8px;
+  font-size: 0.85rem;
+  margin-top: 5px;
+  color: #00fffb;
+  opacity: 0.95;
+  transition: var(--transition);
+  /* animation: signaturePulse 2s ease-in-out infinite; */
 }

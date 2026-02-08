@@ -1,8 +1,19 @@
-chrome.runtime.onInstalled.addListener(function(details) {
+chrome.runtime.onInstalled.addListener(async (details) => {
   if (details.reason === "update") {
-    chrome.storage.local.set({ showUpdateNotice: true });
+    const currentVersion = chrome.runtime.getManifest().version;
+    const { lastVersion } = await chrome.storage.local.get("lastVersion");
+
+    if (lastVersion !== currentVersion) {
+      await chrome.action.setPopup({ popup: "popup.html" });
+      await chrome.action.openPopup();
+      await chrome.storage.local.set({ lastVersion: currentVersion });
+      setTimeout(() => {
+        chrome.action.setPopup({ popup: "" });
+      }, 1000);
+    }
   }
 });
+
 const tabStates = {};
 const ICON_PATHS = {
   active: {
@@ -24,13 +35,17 @@ chrome.action.onClicked.addListener((tab) => {
   tabStates[tabId] = !tabStates[tabId];
   const enabled = tabStates[tabId];
   console.log("Extension toggled:", enabled);
-  chrome.tabs.sendMessage(tabId, {
-    action: enabled ? "enableAutoClick" : "disableAutoClick",
-  }, (response) => {
-    if (chrome.runtime.lastError) {
-      console.warn("Content script not ready:", chrome.runtime.lastError);
-    }
-  });
+  chrome.tabs.sendMessage(
+    tabId,
+    {
+      action: enabled ? "enableAutoClick" : "disableAutoClick",
+    },
+    (response) => {
+      if (chrome.runtime.lastError) {
+        console.warn("Content script not ready:", chrome.runtime.lastError);
+      }
+    },
+  );
 });
 
 chrome.runtime.onMessage.addListener((msg, sender) => {
