@@ -1,11 +1,9 @@
-<!-- slds-chat-message__text slds-chat-message__text_outbound  chat word me-->
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>White Drop Box File Upload</title>
+    <title>Auto Clicker Options</title>
     <style>
       :root {
         --page-bg: #f3f4f6;
@@ -19,8 +17,14 @@
       body {
         height: 100%;
         margin: 0;
-        font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto,
-          "Helvetica Neue", Arial;
+        font-family:
+          Inter,
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          "Helvetica Neue",
+          Arial;
         background: var(--page-bg);
         color: #111827;
         -webkit-font-smoothing: antialiased;
@@ -59,31 +63,6 @@
   </head>
   <body>
     <div class="flexy">
-      <div
-        id="updateNotice"
-        style="
-          display: none;
-          background: #2563eb;
-          color: #fff;
-          padding: 8px 16px;
-          border-radius: 8px;
-          margin-bottom: 1rem;
-          font-weight: 500;
-          text-align: center;
-        "
-      >
-        Extension updated update 0.4!
-        <p href="#" style="color: #fff; text-decoration: underline">
-          I fixed the button you can click on the Extension and will be stopped
-          + added a new button to disable the music +Enhanced the code a little
-          bit +more to come...
-        </p>
-      </div>
-      <div class="words">
-        <h1>Auto Accept Options</h1>
-        <p>Add Your Favourite Music</p>
-      </div>
-
       <label for="soundUrl">
         Spotify or YouTube Link:
         <input
@@ -92,7 +71,6 @@
           placeholder="https://open.spotify.com/track/... or https://youtube.com/..."
         />
       </label>
-
       <label
         id="dropbox"
         class="dropbox"
@@ -119,9 +97,10 @@
       </label>
 
       <div>
-        <div>
+        <div class="">
           <label class="checkbox-row"
-            ><input type="checkbox" id="disableMusic" /> Disable Music</label
+            ><input type="checkbox" id="disableMusic" disabled /> Disable
+            Music</label
           >
           <p>You need to click save after check the checkbox :)</p>
         </div>

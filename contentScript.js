@@ -1,236 +1,369 @@
-let autoClickEnabled = false;
-let observer = null;
-let lightUp = null;
-let audio = null;
-let userInteracted = false;
-let monitorActive = false;
-const clickedButtons = new WeakSet();
+/**
+ * ==================== STATE MANAGEMENT ====================
+ */
+const state = {
+  autoClickEnabled: false,
+  monitorActive: false,
+  userInteracted: false,
+  observer: null,
+  audio: null,
+  clickedButtons: new WeakSet(),
+  ui: {
+    lightUp: null,
+    lightUpSec: null,
+    isOn: null,
+  },
+};
 
+/**
+ * ==================== CONSTANTS ====================
+ */
+const SELECTORS = {
+  SEARCH_BAR: ".forceSearchAssistant",
+  ACTIVE_TABS: ".runtime_service_omnichannelCurrentWork",
+  BUTTONS:
+    ".runtime_service_omnichannelPushedEntityRequest .actionBlock button",
+};
+
+const MESSAGES = {
+  ENABLE: "enableAutoClick",
+  DISABLE: "disableAutoClick",
+  SET_ICON_ACTIVE: "setIconActive",
+  SET_ICON_INACTIVE: "setIconInactive",
+};
+
+const CONFIG = {
+  BUTTON_CLICK_DELAY: 1000,
+  SOUND_PLAY_DELAY: 200,
+  TAB_MONITOR_INTERVAL: 2000,
+  SOUND_FILE_KEY: "soundFile",
+  SOUND_URL_KEY: "soundUrl",
+  NO_MUSIC_FLAG: "NO_MUSIC",
+};
+
+/**
+ * ==================== EVENT LISTENERS ====================
+ */
+
+// Track user interaction for autoplay permission
 document.addEventListener(
   "click",
   () => {
-    userInteracted = true;
+    state.userInteracted = true;
   },
-  { once: true }
+  { once: true },
 );
+
+// Listen for messages from background script
 chrome.runtime.onMessage.addListener((msg) => {
-  if (msg.action === "enableAutoClick") {
+  if (msg.action === MESSAGES.ENABLE) {
     setupUI();
-    autoClickEnabled = true;
+    state.autoClickEnabled = true;
     startObserving();
-    chrome.runtime.sendMessage({ action: "setIconActive" });
+    chrome.runtime.sendMessage({ action: MESSAGES.SET_ICON_ACTIVE });
   }
 
-  if (msg.action === "disableAutoClick") {
-    autoClickEnabled = false;
+  if (msg.action === MESSAGES.DISABLE) {
+    state.autoClickEnabled = false;
     cleanup();
-    chrome.runtime.sendMessage({ action: "setIconInactive" });
+    chrome.runtime.sendMessage({ action: MESSAGES.SET_ICON_INACTIVE });
   }
 });
 
+/**
+ * ==================== UI MANAGEMENT ====================
+ */
+
+/**
+ * Initialize UI elements in the search bar
+ */
 function setupUI() {
-  const searchBar = document.querySelector(".forceSearchAssistant");
+  const searchBar = document.querySelector(SELECTORS.SEARCH_BAR);
   if (!searchBar) {
-    console.warn("forceSearchAssistant not found. AS");
+    console.warn("Search bar element not found.");
     return;
   }
 
-  if (!lightUp) {
-    lightUp = document.createElement("div");
-    searchBar.appendChild(lightUp);
-    lightUp.classList.add("light-down");
+  if (!state.ui.lightUp) {
+    state.ui.lightUp = document.createElement("div");
+    state.ui.lightUpSec = document.createElement("div");
+    state.ui.isOn = document.createElement("div");
+    state.ui.isOn.textContent = "OFF";
+
+    searchBar.appendChild(state.ui.lightUp);
+    searchBar.appendChild(state.ui.isOn);
+    searchBar.appendChild(state.ui.lightUpSec);
+
+    state.ui.lightUp.classList.add("light-down");
+    state.ui.isOn.classList.add("is-off");
+    state.ui.lightUpSec.classList.add("light-down");
     searchBar.classList.add("flexy");
   }
 }
 
+/**
+ * Update UI state to indicate active/inactive status
+ * @param {boolean} isActive - True if auto-click is active
+ */
+function updateUIState(isActive) {
+  if (!state.ui.lightUp) return;
+
+  if (isActive) {
+    state.ui.lightUp.classList.remove("light-down");
+    state.ui.lightUp.classList.add("light-up");
+    state.ui.lightUpSec.classList.remove("light-down");
+    state.ui.lightUpSec.classList.add("light-up");
+    state.ui.isOn.classList.remove("is-off");
+    state.ui.isOn.classList.add("is-on");
+    state.ui.isOn.textContent = "ON";
+  } else {
+    state.ui.lightUp.classList.remove("light-up");
+    state.ui.lightUp.classList.add("light-down");
+    state.ui.lightUpSec.classList.remove("light-up");
+    state.ui.lightUpSec.classList.add("light-down");
+    state.ui.isOn.classList.remove("is-on");
+    state.ui.isOn.classList.add("is-off");
+    state.ui.isOn.textContent = "OFF";
+  }
+}
+
+/**
+ * ==================== OBSERVER LOGIC ====================
+ */
+
+/**
+ * Check active tab count and manage observer state
+ */
 function checkTabs() {
-  if (!autoClickEnabled) {
-    monitorActive = false;
+  if (!state.autoClickEnabled) {
+    state.monitorActive = false;
     stopObserving();
     console.log("Monitoring stopped (auto-click disabled).");
     return;
   }
 
-  const activeTabs = document.querySelectorAll(
-    ".runtime_service_omnichannelCurrentWork"
-  );
+  const activeTabs = document.querySelectorAll(SELECTORS.ACTIVE_TABS);
   const count = activeTabs.length;
 
-  if (count >= 2 && observer) {
+  if (count >= 2 && state.observer) {
     stopObserving();
-    chrome.runtime.sendMessage({ action: "setIconInactive" });
-  } else if (count < 2 && !observer) {
+    chrome.runtime.sendMessage({ action: MESSAGES.SET_ICON_INACTIVE });
+  } else if (count < 2 && !state.observer) {
     startObserving();
-    chrome.runtime.sendMessage({ action: "setIconActive" });
+    chrome.runtime.sendMessage({ action: MESSAGES.SET_ICON_ACTIVE });
   }
 }
 
+/**
+ * Detect and auto-click target buttons
+ */
 function checkButton() {
-  const buttons = document.querySelectorAll(
-    ".runtime_service_omnichannelPushedEntityRequest .actionBlock button"
-  );
+  const buttons = document.querySelectorAll(SELECTORS.BUTTONS);
   if (!buttons.length) return;
-  if (autoClickEnabled) {
-    console.log("Button appeared in the DOM!");
+
+  if (state.autoClickEnabled) {
+    console.log("Button detected in DOM.");
     buttons.forEach((btn) => {
-      if (clickedButtons.has(btn)) return;
-      clickedButtons.add(btn);
-      console.log("Auto-clicking...");
+      if (state.clickedButtons.has(btn)) return;
+
+      state.clickedButtons.add(btn);
+      console.log("Auto-clicking button...");
+
       setTimeout(() => {
         btn.click();
-        setTimeout(() => playSound(), 200);
+        setTimeout(() => playSound(), CONFIG.SOUND_PLAY_DELAY);
+
         document.addEventListener(
           "click",
           () => {
             stopSound();
           },
-          { once: true }
+          { once: true },
         );
-      }, 1000);
+      }, CONFIG.BUTTON_CLICK_DELAY);
     });
   }
+
   checkTabs();
 }
 
-// ------------------ Sound Control ------------------
+/**
+ * ==================== SOUND MANAGEMENT ====================
+ */
 
+/**
+ * Play audio from user's selected source
+ */
 async function playSound() {
-  if (!userInteracted) {
-    console.log("Waiting for user interaction before playing sound...");
-    return;
-  }
-  const { soundUrl, soundFile } = await chrome.storage.local.get([
-    "soundUrl",
-    "soundFile",
-  ]);
-  if (soundUrl === "NO_MUSIC") {
-    console.log("No music will play (NO_MUSIC setting).");
-    return;
-  }
-  if (audio) {
-    audio.pause();
-    audio = null;
-  }
-  if (soundFile) {
-    const base64Data = soundFile.split(",")[1];
-    const byteCharacters = atob(base64Data);
-    const byteNumbers = new Array(byteCharacters.length);
-    for (let i = 0; i < byteCharacters.length; i++) {
-      byteNumbers[i] = byteCharacters.charCodeAt(i);
-    }
-    const byteArray = new Uint8Array(byteNumbers);
-    const blob = new Blob([byteArray], { type: "audio/mpeg" });
-    const blobUrl = URL.createObjectURL(blob);
-    audio = new Audio(blobUrl);
-  } else if (soundUrl) {
-    if (soundUrl.includes("youtube.com") || soundUrl.includes("youtu.be")) {
-      window.open(soundUrl, "_blank");
-      console.log("Opening YouTube link instead of direct play.");
-      return;
-    } else if (soundUrl.includes("spotify.com")) {
-      window.open(soundUrl, "_blank");
-      console.log("Opening Spotify link instead of direct play.");
-      return;
-    } else {
-      audio = new Audio(soundUrl);
-    }
-  } else {
-    audio = new Audio(chrome.runtime.getURL("sounds/feelGood.mp3"));
-  }
-
-  audio.loop = true;
-
-  audio
-    .play()
-    .then(() => console.log("Sound playing..."))
-    .catch((err) =>
-      console.warn("Could not play sound (autoplay blocked?):", err)
+  if (!state.userInteracted) {
+    console.log(
+      "Waiting for user interaction before playing sound (autoplay policy)...",
     );
+    return;
+  }
+
+  try {
+    const { soundUrl, soundFile } = await chrome.storage.local.get([
+      CONFIG.SOUND_URL_KEY,
+      CONFIG.SOUND_FILE_KEY,
+    ]);
+
+    if (soundUrl === CONFIG.NO_MUSIC_FLAG) {
+      console.log("No music will play (NO_MUSIC setting).");
+      return;
+    }
+
+    // Stop any currently playing audio
+    if (state.audio) {
+      state.audio.pause();
+      state.audio = null;
+    }
+
+    // Load audio from uploaded file
+    if (soundFile) {
+      const base64Data = soundFile.split(",")[1];
+      const byteCharacters = atob(base64Data);
+      const byteNumbers = new Array(byteCharacters.length);
+
+      for (let i = 0; i < byteCharacters.length; i++) {
+        byteNumbers[i] = byteCharacters.charCodeAt(i);
+      }
+
+      const byteArray = new Uint8Array(byteNumbers);
+      const blob = new Blob([byteArray], { type: "audio/mpeg" });
+      const blobUrl = URL.createObjectURL(blob);
+      state.audio = new Audio(blobUrl);
+    } else if (soundUrl) {
+      // Handle streaming links
+      if (soundUrl.includes("youtube.com") || soundUrl.includes("youtu.be")) {
+        window.open(soundUrl, "_blank");
+        console.log("Opening YouTube link.");
+        return;
+      } else if (soundUrl.includes("spotify.com")) {
+        window.open(soundUrl, "_blank");
+        console.log("Opening Spotify link.");
+        return;
+      } else {
+        state.audio = new Audio(soundUrl);
+      }
+    } else {
+      // Fallback to default sound
+      state.audio = new Audio(chrome.runtime.getURL("sounds/marhab.mp3"));
+    }
+
+    state.audio.loop = true;
+
+    state.audio
+      .play()
+      .then(() => console.log("Sound playing..."))
+      .catch((err) => {
+        console.warn("Could not play sound:", err.message);
+      });
+  } catch (error) {
+    console.error("Error in playSound:", error);
+  }
 }
 
+/**
+ * Stop currently playing audio
+ */
 function stopSound() {
-  if (audio) {
-    audio.pause();
-    audio.currentTime = 0;
+  if (state.audio) {
+    state.audio.pause();
+    state.audio.currentTime = 0;
     console.log("Sound stopped.");
   }
 }
 
+/**
+ * Start observing DOM mutations for target buttons
+ */
 function startObserving() {
-  if (observer) return;
-  console.log("Starting The observer...");
+  if (state.observer) return;
 
-  observer = new MutationObserver(() => {
+  console.log("Starting MutationObserver...");
+
+  state.observer = new MutationObserver(() => {
     checkButton();
   });
 
-  observer.observe(document.body, {
+  state.observer.observe(document.body, {
     childList: true,
     subtree: true,
   });
 
-  if (lightUp) {
-    lightUp.classList.add("light-up");
-    lightUp.classList.remove("light-down");
-  }
-  chrome.runtime.sendMessage({ action: "setIconActive" });
+  updateUIState(true);
+  chrome.runtime.sendMessage({ action: MESSAGES.SET_ICON_ACTIVE });
   checkButton();
-  if (!monitorActive) {
+
+  if (!state.monitorActive) {
     monitorTabs();
   }
 }
 
+/**
+ * Stop observing DOM mutations
+ */
 function stopObserving() {
-  if (observer) {
-    observer.disconnect();
-    observer = null;
+  if (state.observer) {
+    state.observer.disconnect();
+    state.observer = null;
     console.log("Observer stopped.");
   }
-  // autoClickEnabled = false;
+
   document.addEventListener(
     "click",
     () => {
       stopSound();
     },
-    { once: true }
+    { once: true },
   );
-  if (lightUp) {
-    lightUp.classList.add("light-down");
-    lightUp.classList.remove("light-up");
-  }
-  chrome.runtime.sendMessage({ action: "setIconInactive" });
+
+  updateUIState(false);
+  chrome.runtime.sendMessage({ action: MESSAGES.SET_ICON_INACTIVE });
 }
 
+/**
+ * Monitor tab changes with periodic checks
+ */
 function monitorTabs() {
-  if (monitorActive) return;
-  monitorActive = true;
+  if (state.monitorActive) return;
+
+  state.monitorActive = true;
   let lastCount = 0;
 
   const loop = () => {
-    if (!autoClickEnabled) {
-      monitorActive = false;
-      console.log("Monitoring stopped (auto-click disabled).");
+    if (!state.autoClickEnabled) {
+      state.monitorActive = false;
+      console.log("Tab monitoring stopped.");
       return;
     }
 
-    const activeTabs = document.querySelectorAll(
-      ".runtime_service_omnichannelCurrentWork"
-    );
+    const activeTabs = document.querySelectorAll(SELECTORS.ACTIVE_TABS);
     const count = activeTabs.length;
 
     if (count !== lastCount) {
       console.log(`Tab count changed: ${lastCount} → ${count}`);
       lastCount = count;
+      checkTabs();
     }
 
-    checkTabs();
-    setTimeout(loop, 2000);
+    setTimeout(loop, CONFIG.TAB_MONITOR_INTERVAL);
   };
 
   loop();
 }
+
+/**
+ * ==================== UTILITIES ====================
+ */
+
+/**
+ * Cleanup: Stop all ongoing operations
+ */
 function cleanup() {
   stopObserving();
-  monitorActive = false;
+  state.monitorActive = false;
   stopSound();
+  console.log("Auto-clicker cleaned up.");
 }
