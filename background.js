@@ -30,7 +30,7 @@ const ICON_PATHS = {
   },
 };
 
-chrome.action.onClicked.addListener((tab) => {
+chrome.action.onClicked.addListener(async (tab) => {
   const tabId = tab.id;
   tabStates[tabId] = !tabStates[tabId];
   const enabled = tabStates[tabId];
@@ -46,6 +46,19 @@ chrome.action.onClicked.addListener((tab) => {
       }
     },
   );
+  const THREE_DAYS = 3 * 24 * 60 * 60 * 1000;
+  const now = Date.now();
+  const { lastDailyShown } = await chrome.storage.local.get("lastDailyShown");
+  if (!lastDailyShown || now - lastDailyShown >= THREE_DAYS) {
+    chrome.tabs.sendMessage(tabId, { action: "todayCheck" });
+    await chrome.storage.local.set({ lastDailyShown: now });
+  }
+  // const today = new Date().toISOString().split("T")[0];
+  // const { lastDailyShown } = await chrome.storage.local.get("lastDailyShown");
+  // if (lastDailyShown !== today) {
+  //   chrome.tabs.sendMessage(tabId, { action: "todayCheck" });
+  //   await chrome.storage.local.set({ lastDailyShown: today });
+  // }
 });
 
 chrome.runtime.onMessage.addListener((msg, sender) => {

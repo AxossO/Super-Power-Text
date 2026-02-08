@@ -30,6 +30,7 @@ const MESSAGES = {
   DISABLE: "disableAutoClick",
   SET_ICON_ACTIVE: "setIconActive",
   SET_ICON_INACTIVE: "setIconInactive",
+  DAILY_CHECK: "todayCheck",
 };
 
 const CONFIG = {
@@ -67,6 +68,23 @@ chrome.runtime.onMessage.addListener((msg) => {
     state.autoClickEnabled = false;
     cleanup();
     chrome.runtime.sendMessage({ action: MESSAGES.SET_ICON_INACTIVE });
+  }
+  if (msg.action === MESSAGES.DAILY_CHECK) {
+    const body = document.querySelector("body");
+    const prompt = document.createElement("div");
+    prompt.textContent = "الرجاء الدعاء لوالدي ولوالد صديقي بالرحمة والمغفرة";
+    prompt.style.position = "fixed";
+    prompt.style.color = "white";
+    prompt.style.top = "50px";
+    prompt.style.right = "10px";
+    prompt.style.backgroundColor = "rgba(0, 0, 0, 0.8)";
+    prompt.style.padding = "10px";
+    prompt.style.borderRadius = "5px";
+    prompt.style.zIndex = "9999";
+    body.appendChild(prompt);
+    setTimeout(() => {
+      body.removeChild(prompt);
+    }, 3000);
   }
 });
 
