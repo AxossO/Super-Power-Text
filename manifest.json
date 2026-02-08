@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Auto Accept Salesforce",
-  "version": "0.5",
+  "version": "0.6",
   "description": "Automatically clicks a button on Salesforce and plays a sound when detected.",
   "permissions": ["activeTab", "storage"],
   "host_permissions": ["https://shahidmbc.lightning.force.com/*"],
@@ -33,7 +33,7 @@
   ],
   "web_accessible_resources": [
     {
-      "resources": ["sounds/feelGood.mp3"],
+      "resources": ["sounds/feelGood.mp3", "sounds/marhab.mp3"],
       "matches": ["<all_urls>"]
     }
   ],
