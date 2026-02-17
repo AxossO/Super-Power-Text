@@ -221,56 +221,63 @@ async function playSound() {
   }
 
   try {
-    const { soundUrl, soundFile } = await chrome.storage.local.get([
-      CONFIG.SOUND_URL_KEY,
-      CONFIG.SOUND_FILE_KEY,
-    ]);
+    // Commented it for now
 
-    if (soundUrl === CONFIG.NO_MUSIC_FLAG) {
-      console.log("No music will play (NO_MUSIC setting).");
-      return;
-    }
+    // const { soundUrl, soundFile } = await chrome.storage.local.get([
+    //   CONFIG.SOUND_URL_KEY,
+    //   CONFIG.SOUND_FILE_KEY,
+    // ]);
 
-    // Stop any currently playing audio
+    // Commented it for now
+
+    // if (soundUrl === CONFIG.NO_MUSIC_FLAG) {
+    //   console.log("No music will play (NO_MUSIC setting).");
+    //   return;
+    // }
+
+    // Stop any currently playing audio first
     if (state.audio) {
       state.audio.pause();
+      state.audio.currentTime = 0;
       state.audio = null;
     }
 
     // Load audio from uploaded file
-    if (soundFile) {
-      const base64Data = soundFile.split(",")[1];
-      const byteCharacters = atob(base64Data);
-      const byteNumbers = new Array(byteCharacters.length);
+    // Commented it for now
+    // if (soundFile) {
+    //   const base64Data = soundFile.split(",")[1];
+    //   const byteCharacters = atob(base64Data);
+    //   const byteNumbers = new Array(byteCharacters.length);
 
-      for (let i = 0; i < byteCharacters.length; i++) {
-        byteNumbers[i] = byteCharacters.charCodeAt(i);
-      }
+    //   for (let i = 0; i < byteCharacters.length; i++) {
+    //     byteNumbers[i] = byteCharacters.charCodeAt(i);
+    //   }
 
-      const byteArray = new Uint8Array(byteNumbers);
-      const blob = new Blob([byteArray], { type: "audio/mpeg" });
-      const blobUrl = URL.createObjectURL(blob);
-      state.audio = new Audio(blobUrl);
-    } else if (soundUrl) {
-      // Handle streaming links
-      if (soundUrl.includes("youtube.com") || soundUrl.includes("youtu.be")) {
-        window.open(soundUrl, "_blank");
-        console.log("Opening YouTube link.");
-        return;
-      } else if (soundUrl.includes("spotify.com")) {
-        window.open(soundUrl, "_blank");
-        console.log("Opening Spotify link.");
-        return;
-      } else {
-        state.audio = new Audio(soundUrl);
-      }
-    } else {
-      // Fallback to default sound
-      state.audio = new Audio(chrome.runtime.getURL("sounds/marhab.mp3"));
-    }
+    //   const byteArray = new Uint8Array(byteNumbers);
+    //   const blob = new Blob([byteArray], { type: "audio/mpeg" });
+    //   const blobUrl = URL.createObjectURL(blob);
+    //   state.audio = new Audio(blobUrl);
+    // } else if (soundUrl) {
+    //   // Handle streaming links
+    //   if (soundUrl.includes("youtube.com") || soundUrl.includes("youtu.be")) {
+    //     window.open(soundUrl, "_blank");
+    //     console.log("Opening YouTube link.");
+    //     return;
+    //   } else if (soundUrl.includes("spotify.com")) {
+    //     window.open(soundUrl, "_blank");
+    //     console.log("Opening Spotify link.");
+    //     return;
+    //   } else {
+    //     state.audio = new Audio(soundUrl);
+    //   }
+    // } else {
+    //   // Fallback to default sound
+    //   state.audio = new Audio(chrome.runtime.getURL("sounds/marhab.mp3"));
+    // }
 
+    // Remove it for now and use default sound only
+    state.audio = new Audio(chrome.runtime.getURL("sounds/marhab.mp3"));
     state.audio.loop = true;
-
     state.audio
       .play()
       .then(() => console.log("Sound playing..."))

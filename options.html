@@ -38,8 +38,15 @@
       }
 
       h1 {
-        font-size: 20px;
-        margin: 0 0 12px 0;
+        font-size: 24px;
+        font-weight: 700;
+        margin: 0 0 24px 0;
+        padding: 16px 20px;
+        background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+        color: #92400e;
+        border-left: 4px solid #f59e0b;
+        border-radius: 6px;
+        box-shadow: 0 2px 8px rgba(245, 158, 11, 0.1);
       }
 
       p.lead {
@@ -63,9 +70,11 @@
   </head>
   <body>
     <div class="flexy">
+      <h1>All options Disabled until the end of Ramadan Sry :)</h1>
       <label for="soundUrl">
         Spotify or YouTube Link:
         <input
+          disabled
           type="url"
           id="soundUrl"
           placeholder="https://open.spotify.com/track/... or https://youtube.com/..."
@@ -93,6 +102,7 @@
           id="soundFile"
           accept="audio/*"
           style="display: none"
+          disabled
         />
       </label>
 
@@ -105,8 +115,8 @@
           <p>You need to click save after check the checkbox :)</p>
         </div>
         <div class="buttons">
-          <button id="save">Save</button>
-          <button id="reset">Reset</button>
+          <button disabled id="save">Save</button>
+          <button disabled id="reset">Reset</button>
         </div>
       </div>
 
