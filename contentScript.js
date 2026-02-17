@@ -72,7 +72,8 @@ chrome.runtime.onMessage.addListener((msg) => {
   if (msg.action === MESSAGES.DAILY_CHECK) {
     const body = document.querySelector("body");
     const prompt = document.createElement("div");
-    prompt.textContent = "الرجاء الدعاء لوالدي ولوالد صديقي بالرحمة والمغفرة";
+    prompt.textContent =
+      "❤️❤️الرجاء الدعاء لوالدي ولوالد صديقي بالرحمة والمغفرة";
     prompt.style.position = "fixed";
     prompt.style.color = "white";
     prompt.style.top = "50px";

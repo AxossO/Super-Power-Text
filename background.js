@@ -1,4 +1,10 @@
+const ALARM_NAME = "dailyCheckAlarm";
+const THREE_DAYS_IN_MINUTES = 60 * 24 * 3;
 chrome.runtime.onInstalled.addListener(async (details) => {
+  chrome.alarms.create(ALARM_NAME, {
+    delayInMinutes: 0.1,
+    periodInMinutes: THREE_DAYS_IN_MINUTES,
+  });
   if (details.reason === "update") {
     const currentVersion = chrome.runtime.getManifest().version;
     const { lastVersion } = await chrome.storage.local.get("lastVersion");
@@ -14,6 +20,17 @@ chrome.runtime.onInstalled.addListener(async (details) => {
   }
 });
 
+chrome.alarms.onAlarm.addListener((alarm) => {
+  if (alarm.name === ALARM_NAME) {
+    chrome.tabs.query({}, (tabs) => {
+      for (const tab of tabs) {
+        if (tab.id) {
+          chrome.tabs.sendMessage(tab.id, { action: "todayCheck" });
+        }
+      }
+    });
+  }
+});
 const tabStates = {};
 const ICON_PATHS = {
   active: {
@@ -46,13 +63,14 @@ chrome.action.onClicked.addListener(async (tab) => {
       }
     },
   );
-  const THREE_DAYS = 3 * 24 * 60 * 60 * 1000;
-  const now = Date.now();
-  const { lastDailyShown } = await chrome.storage.local.get("lastDailyShown");
-  if (!lastDailyShown || now - lastDailyShown >= THREE_DAYS) {
-    chrome.tabs.sendMessage(tabId, { action: "todayCheck" });
-    await chrome.storage.local.set({ lastDailyShown: now });
-  }
+  // const THREE_DAYS = 3 * 24 * 60 * 60 * 1000;
+  // const now = Date.now();
+  // const { lastDailyShown } = await chrome.storage.local.get("lastDailyShown");
+  // if (!lastDailyShown || now - lastDailyShown >= THREE_DAYS) {
+  //   chrome.tabs.sendMessage(tabId, { action: "todayCheck" });
+  //   await chrome.storage.local.set({ lastDailyShown: now });
+  // }
+
   // const today = new Date().toISOString().split("T")[0];
   // const { lastDailyShown } = await chrome.storage.local.get("lastDailyShown");
   // if (lastDailyShown !== today) {
