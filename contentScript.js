@@ -102,7 +102,24 @@ function setupUI() {
     console.warn("Search bar element not found.");
     return;
   }
+  const jerry = document.createElement("img");
+  try {
+    jerry.src = chrome.runtime.getURL("images/jerry.jpg");
+  } catch (e) {
+    console.warn("Could not resolve jerry image URL:", e && e.message);
+  }
+  jerry.alt = "jerry";
+  jerry.className = "jerry-avatar";
+  jerry.style.width = "39px";
+  jerry.style.height = "32px";
+  jerry.style.borderRadius = "10%";
+  jerry.style.objectFit = "cover";
+  jerry.style.marginRight = "8px";
 
+  // append only if not already present (prevents duplicates on repeated setupUI calls)
+  if (!searchBar.querySelector(".jerry-avatar")) {
+    searchBar.prepend(jerry);
+  }
   if (!state.ui.lightUp) {
     state.ui.lightUp = document.createElement("div");
     state.ui.lightUpSec = document.createElement("div");
