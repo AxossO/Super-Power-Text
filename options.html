@@ -70,11 +70,9 @@
   </head>
   <body>
     <div class="flexy">
-      <h1>All options Disabled until the end of Ramadan Sry :)</h1>
       <label for="soundUrl">
         Spotify or YouTube Link:
         <input
-          disabled
           type="url"
           id="soundUrl"
           placeholder="https://open.spotify.com/track/... or https://youtube.com/..."
@@ -102,21 +100,19 @@
           id="soundFile"
           accept="audio/*"
           style="display: none"
-          disabled
         />
       </label>
 
       <div>
         <div class="">
           <label class="checkbox-row"
-            ><input type="checkbox" id="disableMusic" disabled /> Disable
-            Music</label
+            ><input type="checkbox" id="disableMusic" /> Disable Music</label
           >
           <p>You need to click save after check the checkbox :)</p>
         </div>
         <div class="buttons">
-          <button disabled id="save">Save</button>
-          <button disabled id="reset">Reset</button>
+          <button id="save">Save</button>
+          <button id="reset">Reset</button>
         </div>
       </div>
 

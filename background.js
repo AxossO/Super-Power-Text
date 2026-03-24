@@ -1,10 +1,7 @@
 const ALARM_NAME = "dailyCheckAlarm";
 const THREE_DAYS_IN_MINUTES = 60 * 24 * 3;
+
 chrome.runtime.onInstalled.addListener(async (details) => {
-  chrome.alarms.create(ALARM_NAME, {
-    delayInMinutes: 0.1,
-    periodInMinutes: THREE_DAYS_IN_MINUTES,
-  });
   if (details.reason === "update") {
     const currentVersion = chrome.runtime.getManifest().version;
     const { lastVersion } = await chrome.storage.local.get("lastVersion");
@@ -22,11 +19,16 @@ chrome.runtime.onInstalled.addListener(async (details) => {
 
 chrome.alarms.onAlarm.addListener((alarm) => {
   if (alarm.name === ALARM_NAME) {
+    chrome.alarms.clear(ALARM_NAME);
+
+    chrome.storage.local.remove(["alarmStartedAt", "alarmTabId"]);
+
+    // Send only to the stored tab
     chrome.tabs.query({}, (tabs) => {
       for (const tab of tabs) {
-        if (tab.id) {
-          chrome.tabs.sendMessage(tab.id, { action: "todayCheck" });
-        }
+        chrome.tabs.sendMessage(tab.id, { action: "todayCheck" }, () => {
+          chrome.runtime.lastError;
+        });
       }
     });
   }
@@ -49,6 +51,22 @@ const ICON_PATHS = {
 
 chrome.action.onClicked.addListener(async (tab) => {
   const tabId = tab.id;
+  const { alarmStartedAt } = await chrome.storage.local.get("alarmStartedAt");
+  const now = Date.now();
+  const THREE_DAYS_MS = THREE_DAYS_IN_MINUTES * 60 * 1000;
+  const alarmExists = await chrome.alarms.get(ALARM_NAME);
+
+  if (!alarmStartedAt || now - alarmStartedAt >= THREE_DAYS_MS) {
+    if (!alarmExists) {
+      chrome.alarms.create(ALARM_NAME, {
+        delayInMinutes: THREE_DAYS_IN_MINUTES,
+      });
+    }
+    await chrome.storage.local.set({
+      alarmStartedAt: now,
+      alarmTabId: tabId,
+    });
+  }
   tabStates[tabId] = !tabStates[tabId];
   const enabled = tabStates[tabId];
   console.log("Extension toggled:", enabled);

@@ -1,12 +1,12 @@
 document.addEventListener("DOMContentLoaded", async () => {
-    // Show update notice if needed
-    chrome.storage.local.get("showUpdateNotice", (data) => {
-      if (data.showUpdateNotice) {
-        const notice = document.getElementById("updateNotice");
-        if (notice) notice.style.display = "block";
-        chrome.storage.local.remove("showUpdateNotice");
-      }
-    });
+  // Show update notice if needed
+  chrome.storage.local.get("showUpdateNotice", (data) => {
+    if (data.showUpdateNotice) {
+      const notice = document.getElementById("updateNotice");
+      if (notice) notice.style.display = "block";
+      chrome.storage.local.remove("showUpdateNotice");
+    }
+  });
   let { soundUrl, soundFile, soundFileName } = await chrome.storage.local.get({
     soundUrl: "",
     soundFile: "",
@@ -65,7 +65,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   // Drag visuals
   dropBox.addEventListener("dragover", () => dropBox.classList.add("dragover"));
   dropBox.addEventListener("dragleave", () =>
-    dropBox.classList.remove("dragover")
+    dropBox.classList.remove("dragover"),
   );
   dropBox.addEventListener("drop", (e) => {
     dropBox.classList.remove("dragover");
@@ -142,7 +142,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     disableMusicCheckbox.checked = false;
     initial = { soundUrl: "", soundFile: "", soundFileName: "" };
     showStatus(
-      changed ? "Sound settings have been reset." : "No changes to reset."
+      changed ? "Sound settings have been reset." : "No changes to reset.",
     );
   });
 

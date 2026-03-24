@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
   "name": "Auto Accept Salesforce",
-  "version": "0.7",
+  "version": "0.8",
   "description": "Automatically clicks a button on Salesforce and plays a sound when detected.",
-  "permissions": ["activeTab", "storage", "alarms"],
+  "permissions": ["activeTab", "storage", "alarms", "tabs"],
   "host_permissions": ["https://shahidmbc.lightning.force.com/*"],
   "background": {
     "service_worker": "background.js"
@@ -35,8 +35,9 @@
     {
       "resources": [
         "sounds/feelGood.mp3",
-        "sounds/marhab.mp3",
-        "images/jerry.jpg"
+        "images/left-duck.png",
+        "images/lion.jpg",
+        "images/right-duck.gif"
       ],
       "matches": ["<all_urls>"]
     }
