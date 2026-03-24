@@ -22,7 +22,8 @@ const SELECTORS = {
   SEARCH_BAR: ".forceSearchAssistant",
   ACTIVE_TABS: ".runtime_service_omnichannelCurrentWork",
   BUTTONS:
-    ".runtime_service_omnichannelPushedEntityRequest .actionBlock button",
+    // ".runtime_service_omnichannelPushedEntityRequest .actionBlock button",
+    ".btn-accept button",
 };
 
 const MESSAGES = {
