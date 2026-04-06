@@ -20,11 +20,12 @@ const state = {
  */
 const SELECTORS = {
   SEARCH_BAR: ".forceSearchAssistant",
-  ACTIVE_TABS: ".runtime_service_omnichannelCurrentWork",
+  ACTIVE_TABS: ".oneConsoleTabItem.slds-is-active.navexConsoleTabItem",
   BUTTONS:
     // ".runtime_service_omnichannelPushedEntityRequest .actionBlock button",
     ".btn-accept button",
 };
+// oneConsoleTabItem tabItem slds-context-bar_item slds-context-bar_item_tab slds-is-active active hasActions slds-is-unsaved slds-has-focus hideAnimation  navexConsoleTabItem
 
 const MESSAGES = {
   ENABLE: "enableAutoClick",

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Auto Accept Salesforce",
-  "version": "0.9",
+  "version": "1.0",
   "description": "Automatically clicks a button on Salesforce and plays a sound when detected.",
   "permissions": ["activeTab", "storage", "alarms", "tabs"],
   "host_permissions": ["https://shahidmbc.lightning.force.com/*"],
