@@ -201,6 +201,7 @@
   bottom: 8px;
   font-size: 0.85rem;
   margin-top: 5px;
+  padding: 2px 0px;
   color: #00fffb;
   opacity: 0.95;
   transition: var(--transition);
