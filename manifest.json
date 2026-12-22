@@ -3,7 +3,7 @@
   "name": "Super Power Text",
   "version": "1.0",
   "description": "",
-  "permissions": ["activeTab", "storage", "tabs"],
+  "permissions": ["storage"],
   "background": {
     "service_worker": "background.js"
   },
