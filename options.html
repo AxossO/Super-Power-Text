@@ -2,122 +2,117 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Auto Clicker Options</title>
-    <style>
-      :root {
-        --page-bg: #f3f4f6;
-        --box-bg: #ffffff;
-        --accent: #2563eb;
-        --muted: #6b7280;
-        --danger: #ef4444;
-      }
-
-      html,
-      body {
-        height: 100%;
-        margin: 0;
-        font-family:
-          Inter,
-          system-ui,
-          -apple-system,
-          "Segoe UI",
-          Roboto,
-          "Helvetica Neue",
-          Arial;
-        background: var(--page-bg);
-        color: #111827;
-        -webkit-font-smoothing: antialiased;
-        -moz-osx-font-smoothing: grayscale;
-      }
-
-      .container {
-        max-width: 900px;
-        margin: 48px auto;
-        padding: 20px;
-      }
-
-      h1 {
-        font-size: 24px;
-        font-weight: 700;
-        margin: 0 0 24px 0;
-        padding: 16px 20px;
-        background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
-        color: #92400e;
-        border-left: 4px solid #f59e0b;
-        border-radius: 6px;
-        box-shadow: 0 2px 8px rgba(245, 158, 11, 0.1);
-      }
-
-      p.lead {
-        margin: 0 0 20px 0;
-        color: var(--muted);
-        font-size: 14px;
-      }
-
-      /* Drop box */
-    </style>
-  </head>
-</html>
-
-<html lang="en">
-  <!-- CSS File -->
-  <link rel="stylesheet" href="options.css" />
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Auto Clicker</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Super Power Text</title>
+    <link rel="stylesheet" href="options.css" />
+    <link rel="icon" type="image/gif" href="images/right-duck.gif" />
   </head>
   <body>
-    <div class="flexy">
-      <label for="soundUrl">
-        Spotify or YouTube Link:
-        <input
-          type="url"
-          id="soundUrl"
-          placeholder="https://open.spotify.com/track/... or https://youtube.com/..."
-        />
-      </label>
-      <label
-        id="dropbox"
-        class="dropbox"
-        aria-label="File upload drop zone"
-        tabindex="0"
-      >
-        <div class="drop-left" aria-hidden="true">🎵</div>
-
-        <div class="drop-info">
-          <div class="title">Upload Your Favourite Music</div>
-          <p class="desc">
-            Drag & drop your audio file here, or click the button to select
-          </p>
+    <main class="">
+      <header class="header container">
+        <div>
+          <p class="eyebrow">Super Power Text</p>
+          <div class="title-row">
+            <h1>Text shortcuts <3</h1>
+            <img class="lion-icon" src="images/lion.jpg" alt="Lion" />
+          </div>
         </div>
+        <span id="status" class="status" role="status"></span>
+      </header>
+      <div class="container">
+        <!-- Import / export JSON -->
 
-        <div class="btn" id="chooseBtn">Choose File</div>
-
-        <input
-          type="file"
-          id="soundFile"
-          accept="audio/*"
-          style="display: none"
-        />
-      </label>
-
-      <div>
-        <div class="">
-          <label class="checkbox-row"
-            ><input type="checkbox" id="disableMusic" /> Disable Music</label
-          >
-          <p>You need to click save after check the checkbox :)</p>
-        </div>
-        <div class="buttons">
-          <button id="save">Save</button>
-          <button id="reset">Reset</button>
-        </div>
+        <section class="card json-card">
+          <div class="section-heading">
+            <div>
+              <h2>Import / export JSON</h2>
+              <p>
+                Use an object such as
+                <code>{"ELBaba":"Ahmed Sayed"}</code>.
+              </p>
+            </div>
+          </div>
+          <textarea
+            id="jsonInput"
+            rows="7"
+            placeholder='{"ELBaba":"Ahmed Sayed"}'
+          ></textarea>
+          <button id="getJson" class="button secondary" type="button">
+            Get JSON
+          </button>
+          <button id="saveJson" class="button secondary" type="button">
+            Save JSON
+          </button>
+        </section>
+        <!-- Test area -->
+        <section class="card test-card">
+          <h2>Test area</h2>
+          <p>Try one of your saved shortcuts here.</p>
+          <textarea
+            id="testInput"
+            rows="8"
+            placeholder="Type a shortcut..."
+          ></textarea>
+        </section>
       </div>
 
-      <p id="status"></p>
-    </div>
+      <!-- Your shortcuts -->
+      <section class="shortcut-container">
+        <div class="section-heading">
+          <div>
+            <h2>Your shortcuts</h2>
+            <p>
+              Type the shortcut on any page and it will change automatically.
+            </p>
+          </div>
+          <button id="addShortcut" class="button secondary" type="button">
+            + Add shortcut
+          </button>
+        </div>
+
+        <div id="shortcutsList" class="shortcuts-list"></div>
+
+        <div class="actions">
+          <button id="clearShortcuts" class="button danger" type="button">
+            Clear all
+          </button>
+          <button id="saveShortcuts" class="button primary" type="button">
+            Save shortcuts
+          </button>
+        </div>
+      </section>
+    </main>
+    <!-- Shortcut template -->
+    <template id="shortcutTemplate">
+      <div class="shortcut-row">
+        <label>
+          <span>Shortcut</span>
+          <input
+            class="shortcut-name"
+            type="text"
+            placeholder="e.g. ##"
+            autocomplete="off"
+          />
+        </label>
+        <label>
+          <span>Text to insert</span>
+          <textarea
+            class="shortcut-value"
+            rows="3"
+            placeholder="Text that replaces the shortcut... <3"
+          ></textarea>
+        </label>
+        <button
+          class="remove-shortcut button icon-button"
+          type="button"
+          title="Remove shortcut"
+          aria-label="Remove shortcut"
+        >
+          ×
+        </button>
+      </div>
+    </template>
+
     <script src="options.js"></script>
   </body>
 </html>

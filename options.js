@@ -1,175 +1,173 @@
-document.addEventListener("DOMContentLoaded", async () => {
-  // Show update notice if needed
-  chrome.storage.local.get("showUpdateNotice", (data) => {
-    if (data.showUpdateNotice) {
-      const notice = document.getElementById("updateNotice");
-      if (notice) notice.style.display = "block";
-      chrome.storage.local.remove("showUpdateNotice");
-    }
-  });
-  let { soundUrl, soundFile, soundFileName } = await chrome.storage.local.get({
-    soundUrl: "",
-    soundFile: "",
-    soundFileName: "",
-  });
+const STORAGE_KEY = "autoTextShortcuts";
 
-  let initial = { soundUrl, soundFile, soundFileName };
+let shortcuts = [];
 
-  const disableMusicCheckbox = document.getElementById("disableMusic");
-  document.getElementById("soundUrl").value =
-    soundUrl === "NO_MUSIC" ? "" : soundUrl || "";
-  disableMusicCheckbox.checked = soundUrl === "NO_MUSIC";
-  const dropBox = document.getElementById("dropbox");
-  const fileInput = document.getElementById("soundFile");
-  const status = document.getElementById("status");
-  const dropBoxP = document.querySelector(".title");
-  const dropBoxPP = document.querySelector(".desc");
-  if (soundUrl === "NO_MUSIC") {
-    dropBoxP.textContent = "No music will play";
-    dropBoxPP.textContent = "Music is disabled.";
-  } else if (soundFileName) {
-    dropBoxP.textContent = soundFileName;
-    dropBoxPP.textContent =
-      "Change or remove the file by clicking or dragging.";
+function asShortcutList(value) {
+  if (Array.isArray(value)) {
+    return value
+      .filter(
+        (item) =>
+          item &&
+          typeof item.shortcut === "string" &&
+          typeof item.text === "string",
+      )
+      .map((item) => ({ shortcut: item.shortcut.trim(), text: item.text }));
   }
 
-  disableMusicCheckbox.addEventListener("change", () => {
-    if (disableMusicCheckbox.checked) {
-      dropBoxP.textContent = "No music will play";
-      dropBoxPP.textContent = "Music is disabled.";
-      document.getElementById("soundUrl").value = "";
-      fileInput.value = "";
-    } else {
-      dropBoxP.textContent =
-        initial.soundFileName || "Upload Your Favourite Music";
-      dropBoxPP.textContent = initial.soundFileName
-        ? "Change or remove the file by clicking or dragging."
-        : "Drag & drop your audio file here, or click the button to select";
-    }
-  });
+  if (value && typeof value === "object") {
+    return Object.entries(value).map(([shortcut, text]) => ({
+      shortcut: String(shortcut).trim(),
+      text: String(text),
+    }));
+  }
 
-  fileInput.addEventListener("change", (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      dropBoxP.textContent = `${file.name}`;
-      dropBoxPP.textContent =
-        "Change or remove the file by clicking or dragging.";
-    }
-  });
+  return [];
+}
 
-  // Prevent default drag behavior
-  ["dragenter", "dragover", "dragleave", "drop"].forEach((eventName) => {
-    dropBox.addEventListener(eventName, (e) => e.preventDefault());
-  });
+function normalizeShortcuts(items) {
+  return items
+    .filter((item) => item.shortcut && item.text)
+    .map((item) => ({ shortcut: item.shortcut.trim(), text: item.text }))
+    .filter((item) => item.shortcut && item.text);
+}
 
-  // Drag visuals
-  dropBox.addEventListener("dragover", () => dropBox.classList.add("dragover"));
-  dropBox.addEventListener("dragleave", () =>
-    dropBox.classList.remove("dragover"),
+function showStatus(message, isError = false) {
+  const status = document.querySelector("#status");
+  status.textContent = message;
+  status.style.color = isError ? "#c43d55" : "#16794a";
+  window.clearTimeout(showStatus.timer);
+  showStatus.timer = window.setTimeout(() => {
+    status.textContent = "";
+  }, 3000);
+}
+
+function addShortcutRow(shortcut = "", text = "") {
+  const template = document.querySelector("#shortcutTemplate");
+  const row = template.content.firstElementChild.cloneNode(true);
+  row.querySelector(".shortcut-name").value = shortcut;
+  row.querySelector(".shortcut-value").value = text;
+
+  row
+    .querySelector(".remove-shortcut")
+    .addEventListener("click", () => row.remove());
+  document.querySelector("#shortcutsList").append(row);
+}
+
+function readRows() {
+  return normalizeShortcuts(
+    [...document.querySelectorAll(".shortcut-row")].map((row) => ({
+      shortcut: row.querySelector(".shortcut-name").value,
+      text: row.querySelector(".shortcut-value").value,
+    })),
   );
-  dropBox.addEventListener("drop", (e) => {
-    dropBox.classList.remove("dragover");
-    const file = e.dataTransfer.files[0];
-  });
+}
 
-  // Save button
-  document.getElementById("save").addEventListener("click", async () => {
-    let newSoundUrl = document.getElementById("soundUrl").value.trim();
-    if (disableMusicCheckbox.checked) {
-      newSoundUrl = "NO_MUSIC";
-    }
-    let newSoundFile = "";
-    let newSoundFileName = "";
-    let changed = false;
+async function saveShortcuts() {
+  shortcuts = readRows();
+  await chrome.storage.sync.set({ [STORAGE_KEY]: shortcuts });
+  showStatus(
+    `${shortcuts.length} shortcut${shortcuts.length === 1 ? "" : "s"} saved`,
+  );
+}
 
-    if (fileInput.files && fileInput.files[0]) {
-      const file = fileInput.files[0];
-      const reader = new FileReader();
-      reader.onload = async (e) => {
-        newSoundFile = e.target.result;
-        newSoundFileName = file.name;
-        changed =
-          newSoundUrl !== (initial.soundUrl || "") ||
-          newSoundFile !== (initial.soundFile || "") ||
-          newSoundFileName !== (initial.soundFileName || "");
-        if (changed) {
-          await chrome.storage.local.set({
-            soundUrl: newSoundUrl,
-            soundFile: newSoundFile,
-            soundFileName: newSoundFileName,
-          });
-          initial = {
-            soundUrl: newSoundUrl,
-            soundFile: newSoundFile,
-            soundFileName: newSoundFileName,
-          };
-          showStatus("Sound settings saved successfully!");
-        } else {
-          showStatus("No changes to save.");
-        }
-      };
-      reader.readAsDataURL(file);
-    } else {
-      changed = newSoundUrl !== (initial.soundUrl || "");
-      if (changed) {
-        await chrome.storage.local.set({
-          soundUrl: newSoundUrl,
-          soundFile: "",
-          soundFileName: "",
-        });
-        initial = { soundUrl: newSoundUrl, soundFile: "", soundFileName: "" };
-        showStatus("Sound settings saved successfully!");
-      } else {
-        showStatus("No changes to save.");
-      }
-    }
-  });
+async function loadShortcuts() {
+  const stored = await chrome.storage.sync.get(STORAGE_KEY);
+  shortcuts = normalizeShortcuts(asShortcutList(stored[STORAGE_KEY]));
 
-  // Reset button
-  document.getElementById("reset").addEventListener("click", async () => {
-    let changed =
-      initial.soundUrl || initial.soundFile || initial.soundFileName;
-    await chrome.storage.local.set({
-      soundUrl: "",
-      soundFile: "",
-      soundFileName: "",
-    });
-    document.getElementById("soundUrl").value = "";
-    fileInput.value = "";
-    dropBoxP.textContent = "Upload Your Favourite Music";
-    dropBoxPP.textContent =
-      "Drag & drop your audio file here, or click the button to select";
-    disableMusicCheckbox.checked = false;
-    initial = { soundUrl: "", soundFile: "", soundFileName: "" };
-    showStatus(
-      changed ? "Sound settings have been reset." : "No changes to reset.",
-    );
-  });
+  const list = document.querySelector("#shortcutsList");
+  list.replaceChildren();
 
-  document.getElementById("noMusic").addEventListener("click", async () => {
-    if (
-      initial.soundUrl !== "NO_MUSIC" ||
-      initial.soundFile ||
-      initial.soundFileName
-    ) {
-      await chrome.storage.local.set({
-        soundUrl: "NO_MUSIC",
-        soundFile: "",
-        soundFileName: "",
-      });
-      document.getElementById("soundUrl").value = "";
-      fileInput.value = "";
-      dropBoxP.textContent = "No music will play";
-      dropBoxPP.textContent = "Music is disabled.";
-      initial = { soundUrl: "NO_MUSIC", soundFile: "", soundFileName: "" };
-      showStatus("No music will play.");
-    } else {
-      showStatus("No changes to save.");
-    }
-  });
-
-  function showStatus(msg) {
-    status.textContent = msg;
-    setTimeout(() => (status.textContent = ""), 2000);
+  if (shortcuts.length === 0) {
+    addShortcutRow("##", "brgola");
+    addShortcutRow("", "");
+    addShortcutRow("", "");
+    addShortcutRow("", "");
+  } else {
+    shortcuts.forEach((item) => addShortcutRow(item.shortcut, item.text));
   }
+}
+
+function findMatch(text, cursor) {
+  const beforeCursor = text.slice(0, cursor);
+  const matches = normalizeShortcuts(shortcuts)
+    .filter((item) => beforeCursor.endsWith(item.shortcut))
+    .sort((a, b) => b.shortcut.length - a.shortcut.length);
+
+  if (matches.length === 0) return null;
+
+  const match = matches[0];
+  const start = cursor - match.shortcut.length;
+  if (start > 0 && /[\w]/.test(beforeCursor[start - 1])) return null;
+
+  return { match, start, end: cursor };
+}
+
+function expandTextarea(textarea) {
+  const cursor = textarea.selectionStart;
+  const result = findMatch(textarea.value, cursor);
+  if (!result) return false;
+
+  textarea.setRangeText(result.match.text, result.start, cursor, "end");
+  textarea.dispatchEvent(new Event("input", { bubbles: true }));
+  return true;
+}
+
+document.addEventListener("DOMContentLoaded", async () => {
+  await loadShortcuts();
+
+  document.querySelector("#addShortcut").addEventListener("click", () => {
+    addShortcutRow();
+  });
+
+  document
+    .querySelector("#saveShortcuts")
+    .addEventListener("click", saveShortcuts);
+
+  document
+    .querySelector("#clearShortcuts")
+    .addEventListener("click", async () => {
+      await chrome.storage.sync.set({ [STORAGE_KEY]: [] });
+      shortcuts = [];
+      document.querySelector("#shortcutsList").replaceChildren();
+      addShortcutRow();
+      showStatus("All shortcuts cleared <3");
+    });
+
+  document.querySelector("#getJson").addEventListener("click", async () => {
+    try {
+      const json = JSON.stringify(shortcuts);
+      document.querySelector("#jsonInput").value = json;
+    } catch (error) {
+      showStatus(`JSON error: ${error.message}`, true);
+    }
+  });
+
+  document.querySelector("#saveJson").addEventListener("click", async () => {
+    try {
+      const parsed = JSON.parse(document.querySelector("#jsonInput").value);
+      shortcuts = normalizeShortcuts(asShortcutList(parsed));
+
+      if (shortcuts.length === 0) throw new Error("No shortcuts found");
+
+      await chrome.storage.sync.set({ [STORAGE_KEY]: shortcuts });
+      document.querySelector("#shortcutsList").replaceChildren();
+      shortcuts.forEach((item) => addShortcutRow(item.shortcut, item.text));
+      showStatus(`Imported ${shortcuts.length} shortcuts`);
+    } catch (error) {
+      showStatus(`JSON error: ${error.message}`, true);
+    }
+  });
+
+  const testInput = document.querySelector("#testInput");
+  testInput.addEventListener("input", () => {
+    expandTextarea(testInput);
+  });
+
+  chrome.storage.onChanged.addListener((changes, areaName) => {
+    if (areaName === "sync" && changes[STORAGE_KEY]) {
+      shortcuts = normalizeShortcuts(
+        asShortcutList(changes[STORAGE_KEY].newValue),
+      );
+    }
+  });
 });
